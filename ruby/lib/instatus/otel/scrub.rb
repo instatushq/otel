@@ -12,7 +12,7 @@ module Instatus
       SENSITIVE_KEY = /pass(word|wd)?|secret|token|api[-_.]?key|auth|credential|session|cookie|csrf|xsrf|private[-_.]?key|signature/i
       CARD_NUMBER = /\b\d(?:[ -]?\d){12,18}\b/
       URL_CREDENTIALS = %r{\A([a-z][a-z0-9+.-]*://)[^/@?#]*@}i
-      URL_PARAM = /([?&#])([^=&#]+)=([^&#]*)/
+      URL_PARAM = /[?&#][^&#]*/
       URL = %r{\A[a-z][a-z0-9+.-]*://}i
 
       module_function
@@ -38,9 +38,10 @@ module Instatus
       def scrub_url(url)
         without_credentials = url.to_s.sub(URL_CREDENTIALS, '\1')
         filtered = without_credentials.gsub(URL_PARAM) do |match|
-          separator = Regexp.last_match(1)
-          key = Regexp.last_match(2)
-          sensitive_key?(decode(key)) ? "#{separator}#{key}=#{FILTERED}" : match
+          key, equals = match[1..].partition("=")
+          next match if equals.empty? || !sensitive_key?(decode(key))
+
+          "#{match[0]}#{key}=#{FILTERED}"
         end
         scrub_text(filtered)
       end

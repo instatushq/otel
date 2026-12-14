@@ -31,6 +31,11 @@ class ScrubTest < Minitest::Test
                  Scrub.scrub_url(url)
   end
 
+  def test_url_flags_and_values_with_equals_signs
+    url = "https://example.com/?flag&token=a=b&name=what?next#password="
+    assert_equal "https://example.com/?flag&token=[Filtered]&name=what?next#password=[Filtered]", Scrub.scrub_url(url)
+  end
+
   def test_url_encoded_param_names_and_card_numbers
     assert_equal "https://example.com/?api%5Fkey=[Filtered]", Scrub.scrub_url("https://example.com/?api%5Fkey=1")
     assert_equal "https://example.com/?number=[Filtered]", Scrub.scrub_url("https://example.com/?number=4111111111111111")

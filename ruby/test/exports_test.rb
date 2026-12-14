@@ -20,6 +20,12 @@ class ExportsTest < Minitest::Test
     assert_equal({ "Authorization" => "Bearer sk" }, exports[:traces].headers)
   end
 
+  def test_endpoint_preserves_the_path_and_removes_trailing_slashes
+    endpoint = +"https://collector.example/api/otel///"
+    assert_equal "https://collector.example/api/otel/v1/logs", Exports.signal_url(endpoint, :logs)
+    assert_equal "https://collector.example/api/otel///", endpoint
+  end
+
   def test_env_endpoint_is_left_to_the_exporter
     exports = Exports.resolve(api_key: "sk", env: { "OTEL_EXPORTER_OTLP_TRACES_ENDPOINT" => "http://c/v1/traces" })
     assert_nil exports[:traces].endpoint

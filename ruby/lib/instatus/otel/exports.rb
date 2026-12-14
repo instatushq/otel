@@ -44,7 +44,9 @@ module Instatus
       end
 
       def signal_url(endpoint, signal)
-        "#{endpoint.to_s.sub(%r{/+\z}, "")}/v1/#{signal}"
+        base = endpoint.to_s.dup
+        base.chop! while base.end_with?("/")
+        "#{base}/v1/#{signal}"
       end
 
       def env_endpoint?(env, signal)

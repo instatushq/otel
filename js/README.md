@@ -22,6 +22,8 @@ devices and OS versions they hit.
 | -------------------------------- | ----------------------------------- | ----------------- |
 | `@instatus/otel/browser`         | Browser errors and breadcrumbs      | ~10 KB            |
 | `@instatus/otel/browser/tracing` | Browser errors plus OTel web traces | ~30 KB            |
+| `@instatus/otel/browser/rum`     | Page views, web vitals, requests    | ~10 KB            |
+| `@instatus/otel/next` and others | The same, with routes from a router | ~10 KB            |
 | `@instatus/otel/node`            | Node errors, traces, logs, metrics  | server only       |
 | `@instatus/otel/react`           | `ErrorBoundary` for React           | tiny              |
 | `@instatus/otel/react-native`    | React Native JS and native crashes  | Sentry's RN SDK   |
@@ -60,6 +62,187 @@ errors with it, from the origins you allow.
 
 Uncaught errors, unhandled rejections and breadcrumbs (clicks, navigation,
 `fetch`/XHR, `console.error`/`warn`) are recorded automatically.
+
+## Real user monitoring
+
+```ts
+import { init } from '@instatus/otel/browser/rum'
+
+init({
+  browserKey: 'ib_…',
+  serviceName: 'web',
+  release: process.env.NEXT_PUBLIC_COMMIT_SHA,
+  sessionSampleRate: 1,
+  routeName: () => window.__route
+})
+```
+
+Or with one tag, which also loads `browser.js` for errors unless
+`data-errors="off"` is set:
+
+```html
+<script
+  async
+  src="https://api.instatus.com/rum.js"
+  data-key="ib_…"
+  data-service="web"
+  data-sample-rate="0.5"
+></script>
+```
+
+It records a page view on load and on every history route change, and LCP,
+INP, CLS, TTFB and FCP with what caused them. `routeName` is optional; without
+it Instatus groups paths into routes. `data-endpoint` sends to another origin.
+
+It also records what each page waits for: the 20 slowest resources (images,
+scripts, stylesheets, fonts) and the 30 slowest `fetch`/XHR requests per page
+view, with their duration, size and connection phases from resource timing,
+and the method of each request. `captureRequests: false` (or
+`data-requests="off"`) turns this off.
+
+To link a slow request to its backend trace, list your API origins in
+`tracePropagationTargets` (or `data-trace-targets`, separated by spaces):
+
+```ts
+init({
+  browserKey: 'ib_…',
+  tracePropagationTargets: ['https://api.example.com', /\.example\.com\/api\//]
+})
+```
+
+Requests to those origins get a W3C `traceparent` header and the trace id is
+recorded. A string matches an origin exactly; a regular expression is tested
+against the request's origin and path. Nothing gets the header by default.
+The header makes cross-origin requests send a CORS preflight, so the API must
+allow `traceparent` in `Access-Control-Allow-Headers`. A request that already
+carries a `traceparent` keeps it, and its trace id is recorded. If you also
+use `@instatus/otel/browser/tracing`, initialise it after real user monitoring
+so its header is the one that is sent and recorded.
+
+When real user monitoring runs on the page, errors from
+`@instatus/otel/browser` carry its session and page view ids, so a visit shows
+the errors it hit.
+
+- **Sampling is per session.** A random id kept in `sessionStorage` (no
+  cookies) ends after 30 minutes idle or 4 hours. Each session is measured
+  whole or not at all, at `sessionSampleRate`: 1, 0.5, 0.25 or 0.1. Other
+  values round down to one of these, so totals can be scaled back exactly.
+- **What it never sends.** Query strings, hash fragments, form values or
+  text, or the headers and bodies of requests. Elements are short CSS
+  selectors (100 characters at most), and request URLs keep their origin and
+  path.
+- **Automated browsers.** Nothing is sent when `navigator.webdriver` is set.
+
+### Frameworks
+
+Each framework has its own entry that reads the route from its router, so
+pages are grouped by route (`/blog/[slug]`) rather than by URL. They take the
+same options as `init` except `routeName`, and count a page view after the
+router has finished each navigation. Use one per page, not alongside `init` or
+the script tag.
+
+They need Next.js 14, React Router 6.4, TanStack Router 1, Vue Router 4, Nuxt
+3, SvelteKit 2, Angular 19 or Astro 5 at least.
+
+| Framework       | Import                           | Route from                          |
+| --------------- | -------------------------------- | ----------------------------------- |
+| Next.js         | `@instatus/otel/next`            | App Router params, Pages `pathname` |
+| React Router    | `@instatus/otel/react-router`    | Matched route paths (data routers)  |
+| TanStack Router | `@instatus/otel/tanstack-router` | The match's `fullPath`              |
+| Vue             | `@instatus/otel/vue`             | `route.matched` (Vue Router)        |
+| Nuxt            | `@instatus/otel/nuxt`            | `route.matched`                     |
+| SvelteKit       | `@instatus/otel/sveltekit`       | `route.id`                          |
+| Angular         | `@instatus/otel/angular`         | The activated `routeConfig.path`s   |
+| Astro           | `@instatus/otel/astro`           | Astro's route patterns              |
+
+Next.js, in the root layout (App Router) or `_app` (Pages Router):
+
+```tsx
+import { RealUsers } from '@instatus/otel/next'
+
+export default function RootLayout({ children }) {
+  return (
+    <html lang="en">
+      <body>
+        {children}
+        <RealUsers
+          browserKey="ib_…"
+          release={process.env.NEXT_PUBLIC_COMMIT_SHA}
+        />
+      </body>
+    </html>
+  )
+}
+```
+
+React Router (data or framework mode) and TanStack Router, in the root route:
+
+```tsx
+import { Outlet } from 'react-router'
+import { RealUsers } from '@instatus/otel/react-router'
+// or: import { RealUsers } from '@instatus/otel/tanstack-router'
+
+export default function Root() {
+  return (
+    <>
+      <Outlet />
+      <RealUsers browserKey="ib_…" />
+    </>
+  )
+}
+```
+
+With `<BrowserRouter>` React Router keeps no route list, so views are counted
+without a route and Instatus groups the paths.
+
+Vue:
+
+```ts
+import { realUsers } from '@instatus/otel/vue'
+
+app.use(router).use(realUsers, { router, browserKey: 'ib_…' })
+```
+
+Nuxt, in `nuxt.config.ts`; `NUXT_PUBLIC_INSTATUS_BROWSER_KEY` overrides the
+key at runtime:
+
+```ts
+export default defineNuxtConfig({
+  modules: ['@instatus/otel/nuxt'],
+  instatus: { browserKey: 'ib_…' }
+})
+```
+
+SvelteKit, in `src/routes/+layout.svelte`:
+
+```svelte
+<script>
+  import { afterNavigate } from '$app/navigation'
+  import { realUsers } from '@instatus/otel/sveltekit'
+
+  afterNavigate(realUsers({ browserKey: 'ib_…' }))
+</script>
+```
+
+Angular, in `app.config.ts`:
+
+```ts
+import { provideRealUsers } from '@instatus/otel/angular'
+
+export const appConfig: ApplicationConfig = {
+  providers: [provideRouter(routes), provideRealUsers({ browserKey: 'ib_…' })]
+}
+```
+
+Astro, in `astro.config.mjs`:
+
+```js
+import { realUsers } from '@instatus/otel/astro'
+
+export default defineConfig({
+  integrations: [realUsers({ browserKey: 'ib_…' })]
+})
+```
 
 ## Node
 
@@ -444,7 +627,8 @@ collector takes secret API keys, which don't belong in a browser.
 | Node, API key              | `otel.instatus.com/v1/{logs,traces,metrics}` | `Authorization: Bearer`, site id header |
 | React Native, iOS, Android | `api.instatus.com/sentry/api/1/envelope/`    | Public browser key in the DSN           |
 
-The browser key intake takes OTLP/JSON and keeps exception records only.
+The browser key intake takes OTLP/JSON and keeps exception and real-user
+records only.
 It groups minified browser stacks by their source-mapped frame, so upload
 source maps for each release.
 

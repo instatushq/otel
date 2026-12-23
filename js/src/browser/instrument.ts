@@ -43,17 +43,7 @@ const instrumentClicks = () => {
   )
 }
 
-const instrumentHistory = () => {
-  let lastPath = pathOf(location.href)
-  const navigated = () => {
-    const path = pathOf(location.href)
-    if (path === lastPath) return
-    addBreadcrumb({
-      category: 'navigation',
-      data: { from: lastPath, to: path }
-    })
-    lastPath = path
-  }
+export const watchHistory = (navigated: () => void) => {
   for (const name of ['pushState', 'replaceState'] as const) {
     const original = history[name]
     history[name] = function (
@@ -66,6 +56,19 @@ const instrumentHistory = () => {
     }
   }
   addEventListener('popstate', navigated)
+}
+
+const instrumentHistory = () => {
+  let lastPath = pathOf(location.href)
+  watchHistory(() => {
+    const path = pathOf(location.href)
+    if (path === lastPath) return
+    addBreadcrumb({
+      category: 'navigation',
+      data: { from: lastPath, to: path }
+    })
+    lastPath = path
+  })
 }
 
 type FetchInput = RequestInfo | URL
@@ -177,7 +180,7 @@ const instrumentGlobalHandlers = () => {
 
 // Patches stay in place after close, as in Sentry, and a second init doesn't
 // patch again.
-const onceOn = (key: string, install: () => void) => {
+export const onceOn = (key: string, install: () => void) => {
   if (typeof window === 'undefined') return
   const marker = Symbol.for(`instatus.otel.${key}`)
   const target = window as unknown as Record<symbol, boolean>

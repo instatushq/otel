@@ -16,6 +16,12 @@ import { trace, type Span } from '@opentelemetry/api'
 import { Client, type Sink } from '../src/core/client'
 import { createRateCap } from '../src/core/rate-cap'
 import type { ClientOptions } from '../src/core/client'
+import { withRumSession } from '../src/browser/client'
+import {
+  SESSION_STORAGE_KEY,
+  VIEW_KEY,
+  publishView
+} from '../src/browser/rum/session'
 
 const recordingSink = () => {
   const records: ErrorLogRecord[] = []
@@ -279,5 +285,60 @@ describe('withScope', () => {
       attributes: { once: 'yes' }
     })
     expect(records[1].attributes.once).toBeUndefined()
+  })
+})
+
+describe('real users session on errors', () => {
+  const storage = (value: unknown) => {
+    const items = new Map<string, string>()
+    if (value) items.set(SESSION_STORAGE_KEY, JSON.stringify(value))
+    vi.stubGlobal('sessionStorage', {
+      getItem: (key: string) => items.get(key) ?? null,
+      setItem: (key: string, item: string) => items.set(key, item)
+    })
+    return items
+  }
+
+  const capture = () => {
+    const { records, sink } = recordingSink()
+    setClient(
+      new Client({
+        sink: withRumSession(sink),
+        rateCap: createRateCap(100, Number.POSITIVE_INFINITY)
+      })
+    )
+    captureException(new Error('boom'))
+    return records[0].attributes
+  }
+
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    delete (globalThis as Record<symbol, unknown>)[VIEW_KEY]
+  })
+
+  it('stamps the live session and the current view', () => {
+    const now = Date.now()
+    storage({ id: 'sess1', start: now, last: now, sampled: true, rate: 1 })
+    publishView('view1')
+    expect(capture()).toMatchObject({
+      'exception.message': 'boom',
+      'session.id': 'sess1',
+      'instatus.view_id': 'view1'
+    })
+  })
+
+  it('stamps nothing and creates no session without real users', () => {
+    const items = storage(null)
+    publishView('view1')
+    const attributes = capture()
+    expect(attributes['session.id']).toBeUndefined()
+    expect(attributes['instatus.view_id']).toBeUndefined()
+    expect(items.size).toBe(0)
+  })
+
+  it('ignores a session that has ended', () => {
+    const old = Date.now() - 5 * 60 * 60 * 1000
+    storage({ id: 'sess1', start: old, last: old, sampled: true, rate: 1 })
+    expect(capture()['session.id']).toBeUndefined()
   })
 })

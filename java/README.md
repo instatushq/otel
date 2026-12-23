@@ -24,14 +24,14 @@ Maven:
 <dependency>
   <groupId>com.instatus</groupId>
   <artifactId>instatus-otel</artifactId>
-  <version>0.1.0</version>
+  <version>0.2.0</version>
 </dependency>
 ```
 
 Gradle:
 
 ```kotlin
-implementation("com.instatus:instatus-otel:0.1.0")
+implementation("com.instatus:instatus-otel:0.2.0")
 ```
 
 ## Start

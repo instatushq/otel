@@ -2,7 +2,7 @@
 
 module Instatus
   module Otel
-    VERSION = "0.1.0"
+    VERSION = "0.2.0"
     SDK_NAME = "instatus-otel"
   end
 end

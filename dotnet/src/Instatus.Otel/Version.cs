@@ -6,5 +6,5 @@ public static partial class InstatusSdk
     public const string Name = "Instatus.Otel";
 
     /// <summary>The package version, sent as <c>telemetry.sdk.version</c>.</summary>
-    public const string Version = "0.1.0";
+    public const string Version = "0.2.0";
 }

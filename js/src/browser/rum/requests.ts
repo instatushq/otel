@@ -127,7 +127,7 @@ const instrumentFetch = () => {
     } catch {
       // The request goes out unchanged.
     }
-    return original.call(this, input, init)
+    return original.call(this, input as RequestInfo, init)
   } as typeof window.fetch
 }
 

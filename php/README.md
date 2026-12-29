@@ -1,7 +1,7 @@
 # instatus/otel for PHP
 
 Error tracking, logs and traces for PHP apps, built on OpenTelemetry, with
-the Sentry SDK's API. Errors show up in Instatus Errors with their stack,
+the Sentry SDK's API. Errors show up in [Instatus Errors](https://instatus.com/error-tracking) with their stack,
 user, release and the trace they happened in.
 
 - **OpenTelemetry underneath.** Errors are OTel log records and span events

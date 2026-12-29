@@ -1,7 +1,7 @@
 # @instatus/otel
 
 Error tracking for the web, Node, React Native, iOS and Android, built on
-OpenTelemetry, with the Sentry SDK's API. Errors show up in Instatus Errors
+OpenTelemetry, with the Sentry SDK's API. Errors show up in [Instatus Errors](https://instatus.com/error-tracking)
 with their stack, breadcrumbs, user and release, and mobile errors with the
 devices and OS versions they hit.
 

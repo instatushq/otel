@@ -1,7 +1,7 @@
 # instatus-otel
 
 Error tracking for Ruby, built on OpenTelemetry, with the Sentry SDK's API.
-Errors show up in Instatus Errors with their backtrace, user and release, and
+Errors show up in [Instatus Errors](https://instatus.com/error-tracking) with their backtrace, user and release, and
 your traces, logs and metrics go to Instatus alongside them.
 
 - **OpenTelemetry underneath.** Errors are OTel log records and span events

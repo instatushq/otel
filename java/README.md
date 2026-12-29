@@ -1,7 +1,7 @@
 # com.instatus:instatus-otel
 
 Error tracking, logs, traces and metrics for Java servers, built on
-OpenTelemetry, with the Sentry SDK's API. Errors show up in Instatus Errors
+OpenTelemetry, with the Sentry SDK's API. Errors show up in [Instatus Errors](https://instatus.com/error-tracking)
 with their stack, user and release; logs and traces land in Logs and Traces.
 
 - **OpenTelemetry underneath.** Errors are OTel log records in the semantic

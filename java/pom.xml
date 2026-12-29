@@ -11,7 +11,7 @@
 
   <name>Instatus OpenTelemetry SDK</name>
   <description>Errors, logs, traces and metrics for Java servers, built on OpenTelemetry, with the Sentry SDK's API.</description>
-  <url>https://github.com/instatushq/otel</url>
+  <url>https://instatus.com/opentelemetry</url>
 
   <licenses>
     <license>

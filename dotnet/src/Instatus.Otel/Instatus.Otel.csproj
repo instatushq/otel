@@ -18,7 +18,7 @@
     <PackageTags>instatus;opentelemetry;otel;error-tracking;errors;logging;tracing;sentry;observability</PackageTags>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-    <PackageProjectUrl>https://github.com/instatushq/otel</PackageProjectUrl>
+    <PackageProjectUrl>https://instatus.com/opentelemetry</PackageProjectUrl>
     <RepositoryUrl>https://github.com/instatushq/otel</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <Copyright>Copyright (c) 2026 Instatus</Copyright>

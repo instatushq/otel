@@ -1,7 +1,7 @@
 # Instatus.Otel
 
 Error tracking, logs, traces and metrics for .NET apps, built on
-OpenTelemetry, with the Sentry SDK's API. Errors show up in Instatus Errors
+OpenTelemetry, with the Sentry SDK's API. Errors show up in [Instatus Errors](https://instatus.com/error-tracking)
 with their .NET stack, user, tags and release.
 
 - **OpenTelemetry underneath.** `Init` builds OpenTelemetry tracer, meter and

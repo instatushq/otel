@@ -14,7 +14,7 @@
     "react",
     "react-native"
   ],
-  "homepage": "https://github.com/instatushq/otel/tree/main/js#readme",
+  "homepage": "https://instatus.com/opentelemetry",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/instatushq/otel.git",

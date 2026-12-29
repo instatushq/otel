@@ -1,7 +1,7 @@
 # Instatus for Swift
 
 The `Instatus` library starts [sentry-cocoa](https://github.com/getsentry/sentry-cocoa)
-9 for Instatus. It checks the DSN is an Instatus one, turns off what Instatus
+9 for [Instatus](https://instatus.com/error-tracking). It checks the DSN is an Instatus one, turns off what Instatus
 doesn't keep (sessions, screenshots, view hierarchies, tracing, metrics,
 session replay, profiling, user feedback), and filters secrets, card numbers
 and URL credentials out of every event and breadcrumb after your own

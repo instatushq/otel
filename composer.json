@@ -4,7 +4,7 @@
     "type": "library",
     "license": "MIT",
     "keywords": ["opentelemetry", "otel", "otlp", "error-tracking", "errors", "logging", "tracing", "sentry", "psr-3", "monolog", "instatus"],
-    "homepage": "https://github.com/instatushq/otel",
+    "homepage": "https://instatus.com/opentelemetry",
     "authors": [
         {
             "name": "Instatus",

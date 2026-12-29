@@ -1,7 +1,7 @@
 # instatus-otel
 
 Error tracking, traces and logs for Python servers, built on OpenTelemetry,
-with the Sentry SDK's API. Errors show up in Instatus Errors with their
+with the Sentry SDK's API. Errors show up in [Instatus Errors](https://instatus.com/error-tracking) with their
 traceback, user and release; traces and logs go to Instatus next to them.
 
 - **OpenTelemetry underneath.** Errors are OTel log records and span events

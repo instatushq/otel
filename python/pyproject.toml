@@ -31,7 +31,7 @@ dependencies = [
 test = ["pytest>=7"]
 
 [project.urls]
-Homepage = "https://github.com/instatushq/otel/tree/main/python#readme"
+Homepage = "https://instatus.com/opentelemetry"
 Repository = "https://github.com/instatushq/otel"
 Issues = "https://github.com/instatushq/otel/issues"
 

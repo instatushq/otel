@@ -1,8 +1,9 @@
 # Instatus OpenTelemetry SDKs
 
-Errors, logs and traces for [Instatus](https://instatus.com) from
+[Errors](https://instatus.com/error-tracking), [logs](https://instatus.com/log-management) and
+[traces](https://instatus.com/apm) for [Instatus](https://instatus.com) from
 JavaScript, Swift, Python, Go, Java, .NET, Ruby and PHP, built on
-OpenTelemetry, with the Sentry SDK's API.
+[OpenTelemetry](https://instatus.com/opentelemetry), with the Sentry SDK's API.
 
 | Package                               | Install                                                     | For                                 | Registry                                                                          |
 | ------------------------------------- | ----------------------------------------------------------- | ----------------------------------- | --------------------------------------------------------------------------------- |

@@ -9,7 +9,7 @@ Gem::Specification.new do |spec|
   spec.summary = "Error tracking on OpenTelemetry, with the Sentry SDK's API."
   spec.description = "An OpenTelemetry distro for Ruby that sends errors, logs, traces and metrics to Instatus. " \
                      "Errors are OpenTelemetry log records, captured with Sentry-style functions."
-  spec.homepage = "https://github.com/instatushq/otel"
+  spec.homepage = "https://instatus.com/opentelemetry"
   spec.license = "MIT"
   spec.required_ruby_version = ">= 3.1"
 

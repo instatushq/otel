@@ -1,7 +1,7 @@
 # github.com/instatushq/otel/go
 
 Error tracking, logs, traces and metrics for Go services, built on
-OpenTelemetry, with the Sentry SDK's API. Errors show up in Instatus Errors
+OpenTelemetry, with the Sentry SDK's API. Errors show up in [Instatus Errors](https://instatus.com/error-tracking)
 with their Go stack, user, tags and release.
 
 - **OpenTelemetry underneath.** `Init` sets the global tracer, logger and
